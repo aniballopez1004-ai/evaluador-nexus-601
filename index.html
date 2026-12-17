@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50 text-slate-900">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus 601 · Evaluador Conceptual QFD — Ingeniería Biomédica UAO</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (Exportación Excel .xlsx real) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.88; transform: scale(1.02); }
+    }
+    .brand-pulse { animation: pulse-subtle 2.2s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-full flex flex-col font-sans antialiased bg-[#f8fafc] text-slate-800 selection:bg-sky-500 selection:text-white">
+
+  <!-- ========================================================================= -->
+  <!-- TOP NAVIGATION BAR (ESTÉTICA SALUD DIGITAL UAO)                           -->
+  <!-- ========================================================================= -->
+  <header class="bg-white/95 border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo & Proyecto -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr from-cyan-600 via-teal-500 to-emerald-400 flex items-center justify-center shadow-md shadow-cyan-500/20 brand-pulse">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">Nexus 601</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-50 text-sky-700 border border-sky-200 hidden sm:inline">Ingeniería Biomédica · UAO</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate hidden md:block">Analizador de Seguridad Eléctrica Formativo · Matriz de Selección Conceptual QFD</p>
+          </div>
+        </div>
+
+        <!-- Acciones Header -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Contador discreto de estado -->
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 border border-slate-200">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span id="header-status-text" class="text-slate-700 font-semibold">0 registros guardados</span>
+          </div>
+
+          <!-- Botón acceso rápido Admin desde Login -->
+          <button type="button" id="btn-header-admin"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Acceso Admin</span>
+          </button>
+
+          <!-- Badge Usuario Activo -->
+          <div id="header-user-badge" class="hidden flex items-center bg-slate-100 rounded-xl p-1.5 border border-slate-200 gap-2">
+            <div id="header-user-avatar" class="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold flex items-center justify-center text-xs shadow-xs">U</div>
+            <div class="hidden sm:block text-left pr-1">
+              <div id="header-user-name" class="text-xs font-bold text-slate-800 leading-tight max-w-[160px] truncate">Usuario</div>
+              <div id="header-user-role" class="text-[10px] text-sky-700 font-semibold leading-none">Rol</div>
+            </div>
+            <button type="button" id="btn-header-logout" title="Salir / Cambiar usuario"
+              class="p-1.5 rounded-lg hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 1: PORTAL DE ACCESO (EVALUADOR vs. ADMINISTRADOR EXCLUSIVO)         -->
+  <!-- ========================================================================= -->
+  <section id="view-login" class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 md:py-12 flex flex-col items-center justify-center">
+    <div class="bg-white border border-slate-200 rounded-3xl w-full p-6 sm:p-8 shadow-sm space-y-6">
+      <!-- Encabezado -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div class="flex items-center gap-3.5">
+          <div class="p-3 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Evaluación de Conceptos</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Proyecto de Grado: Analizador de Seguridad Eléctrica Formativo (IEC 60601-1 / IEC 62353)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0 self-start sm:self-center">
+          <span>🔒 Registro independiente</span>
+        </div>
+      </div>
+
+      <!-- Selector de Perfil: Evaluador vs. Administrador -->
+      <div class="p-1.5 rounded-2xl bg-slate-100 border border-slate-200 flex gap-1.5">
+        <button type="button" id="login-tab-evaluator"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm border border-slate-200 transition cursor-pointer">
+          👤 Ingreso Evaluador (Profesor / Estudiante)
+        </button>
+        <button type="button" id="login-tab-admin"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 transition cursor-pointer">
+          🛡️ Acceso Exclusivo Administrador (Resultados)
+        </button>
+      </div>
+
+      <!-- PANEL A: EVALUADOR -->
+      <div id="login-panel-evaluator" class="max-w-lg mx-auto py-2">
+        <form id="form-evaluator-login" class="space-y-4">
+          <div>
+            <label for="eval-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nombre completo del evaluador *</label>
+            <input type="text" id="eval-name" required autocomplete="off"
+              placeholder="Ej: Ana María Sánchez Benavides"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50/50" />
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Perfil / Rol en la Universidad *</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="eval-role" value="Docente" class="peer sr-only" required />
+                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 hover:border-slate-300 transition text-center">
+                  <div class="text-lg">🎓</div>
+                  <div class="text-xs font-extrabold text-slate-900 mt-0.5">Profesor / Docente</div>
+                  <div class="text-[10px] text-slate-500">Evaluador académico</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="eval-role" value="Estudiante" class="peer sr-only" required />
+                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-cyan-600 peer-checked:bg-cyan-50/70 hover:border-slate-300 transition text-center">
+                  <div class="text-lg">🔬</div>
+                  <div class="text-xs font-extrabold text-slate-900 mt-0.5">Estudiante</div>
+                  <div class="text-[10px] text-slate-500">Usuario de laboratorio</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="eval-area" class="block text-xs font-bold text-slate-700 mb-1.5">Semestre / Asignatura o Área (opcional)</label>
+            <input type="text" id="eval-area" autocomplete="off"
+              placeholder="Ej: 8° Semestre · Metrología Biomédica"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50/50" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-700 hover:to-cyan-700 text-white font-bold text-sm shadow-md shadow-sky-500/20 transition transform active:scale-[0.99] cursor-pointer">
+            Iniciar Evaluación de los 4 Conceptos →
+          </button>
+        </form>
+      </div>
+
+      <!-- PANEL B: ADMINISTRADOR EXCLUSIVO -->
+      <div id="login-panel-admin" class="hidden max-w-md mx-auto py-3 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-900 text-cyan-400 flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h2 class="text-base font-extrabold text-slate-900">Panel Exclusivo de Investigadores</h2>
+          <p class="text-xs text-slate-500">Consulta el avance en vivo, analiza la idea ganadora, genera la propuesta de hibridación y descarga el Excel consolidado.</p>
+        </div>
+
+        <form id="form-admin-login" class="space-y-3.5">
+          <div>
+            <label for="admin-user" class="block text-xs font-bold text-slate-700 mb-1">Usuario Administrador</label>
+            <input type="text" id="admin-user" required placeholder="admin"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+          </div>
+          <div>
+            <label for="admin-pass" class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+            <input type="password" id="admin-pass" required placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+            Ingresar al Panel de Resultados y Análisis
+          </button>
+        </form>
+        <p class="text-[11px] text-center text-slate-400">Acceso reservado para los autores del proyecto de grado Nexus 601.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 2: EVALUACIÓN DE LOS 4 BOCETOS POR PESTAÑA                          -->
+  <!-- ========================================================================= -->
+  <main id="view-evaluate" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <!-- Banner exclusivo cuando el Administrador entra en Modo Vista Previa -->
+    <div id="admin-preview-banner" class="hidden bg-indigo-950 text-white rounded-2xl px-4 py-3 border border-indigo-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-bold">VISTA PREVIA ADMIN</span>
+        <span class="text-indigo-100">Así ven y califican los usuarios las 4 ideas de concepto. Puedes probar los simuladores, imágenes y la matriz 0–5.</span>
+      </div>
+      <button type="button" onclick="returnToAdminFromPreview()"
+        class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-950 text-xs font-extrabold shadow-xs shrink-0 cursor-pointer transition">
+        ← Volver al Panel Admin
+      </button>
+    </div>
+
+    <!-- Barra de progreso global + Pestañas de los 4 diseños -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Progreso General de tu Evaluación</span>
+          <span id="eval-global-text" class="ml-2 text-xs font-mono font-bold text-sky-700">0 / 40 criterios calificados (0%)</span>
+        </div>
+        <div class="w-full sm:w-64 h-2.5 rounded-full bg-slate-200 overflow-hidden">
+          <div id="eval-global-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- 4 Pestañas -->
+      <div id="concept-tabs-nav" class="flex flex-wrap sm:flex-nowrap gap-2.5"></div>
+    </div>
+
+    <!-- Contenedor dinámico de la pestaña activa -->
+    <div id="concept-panel-host"></div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 3: PANEL EXCLUSIVO ADMINISTRADOR (ANALÍTICA + HIBRIDACIÓN + EXCEL)  -->
+  <!-- ========================================================================= -->
+  <section id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Encabezado y Acciones de Descarga -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-cyan-300">PANEL ADMINISTRADOR</span>
+          <span class="text-xs text-slate-500">Proyecto de Grado Nexus 601</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Resultados QFD, Idea Ganadora y Motor de Hibridación</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openAdminPreview()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+          👁️ Vista Previa Evaluador (4 Pestañas)
+        </button>
+        <button type="button" onclick="syncFromCloud()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-xs cursor-pointer transition"
+          title="Descarga las evaluaciones enviadas desde otros dispositivos a tu Google Sheet">
+          ☁️ Sincronizar Nube
+        </button>
+        <button type="button" onclick="exportToExcelXLSX()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+          📥 Descargar Excel (.xlsx)
+        </button>
+        <button type="button" onclick="exportToCSV()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+          📄 CSV
+        </button>
+        <button type="button" onclick="exportToJSON()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+          💾 Respaldo JSON
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer transition">
+          📂 Fusionar JSON
+          <input type="file" accept="application/json" onchange="importFromJSON(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="importExcelSeedData()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold cursor-pointer transition"
+          title="Importa las 3 evaluaciones ya registradas en tu Google Sheet original (Ana María [Docente], Maximiliano Mosquera [Estudiante], Miguel Andrés [Estudiante])">
+          📊 Cargar 3 registros del Excel previo
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtro por Rol + KPIs -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-slate-600">Filtrar análisis por rol:</span>
+        <button type="button" id="filter-role-Todos" onclick="setAdminFilterRole('Todos')">Todos</button>
+        <button type="button" id="filter-role-Docente" onclick="setAdminFilterRole('Docente')">Solo Docentes</button>
+        <button type="button" id="filter-role-Estudiante" onclick="setAdminFilterRole('Estudiante')">Solo Estudiantes</button>
+      </div>
+      <button type="button" onclick="showView('login')"
+        class="text-xs font-bold text-sky-700 hover:underline cursor-pointer">← Volver a Pantalla de Login (Modo Evaluador)</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-semibold text-slate-500">Evaluaciones en Análisis</div>
+        <div id="kpi-total-evals" class="text-3xl font-extrabold text-slate-900 mt-1 font-mono">0</div>
+        <div id="kpi-roles-split" class="text-[11px] text-slate-500 mt-1">0 Docentes · 0 Estudiantes</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs bg-gradient-to-br from-white to-emerald-50/60">
+        <div class="text-xs font-semibold text-emerald-700">🏆 Idea Ganadora Actual</div>
+        <div id="kpi-winner-name" class="text-2xl font-extrabold text-emerald-800 mt-1">Sin datos aún</div>
+        <div id="kpi-winner-margin" class="text-[11px] text-emerald-700 mt-1">Esperando evaluaciones</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-semibold text-slate-500">Puntaje Ponderado QFD Ganador</div>
+        <div id="kpi-winner-score" class="text-2xl font-extrabold text-sky-700 mt-1 font-mono">0.000 / 5.000</div>
+        <div class="text-[11px] text-slate-500 mt-1">Base ponderada 10 criterios QFD</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-semibold text-slate-500">Oportunidades de Hibridación</div>
+        <div id="kpi-gaps-count" class="text-3xl font-extrabold text-amber-600 mt-1 font-mono">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Criterios donde un NO ganador lidera</div>
+      </div>
+    </div>
+
+    <!-- Empty State Banner -->
+    <div id="admin-empty-banner" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+      <div class="text-3xl">📋</div>
+      <h3 class="text-base font-extrabold text-slate-800">Aún no hay evaluaciones registradas en este filtro</h3>
+      <p class="text-xs text-slate-500 max-w-lg mx-auto">
+        Puedes empezar a registrar evaluaciones reales desde la pantalla de inicio, o hacer clic en <b>"Cargar 3 registros del Excel previo"</b> para visualizar de inmediato cómo funciona el análisis QFD y el motor de hibridación con tus datos existentes.
+      </p>
+      <button type="button" onclick="importExcelSeedData()"
+        class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+        Cargar 3 registros del Excel previo para probar ahora
+      </button>
+    </div>
+
+    <!-- Analítica Completa (Gráficas + Matriz Comparativa + Motor de Hibridación) -->
+    <div id="admin-analytics-body" class="hidden space-y-6">
+      <!-- Gráficas Chart.js -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Ranking Ponderado QFD por Concepto (0 a 5)</h3>
+          <p class="text-xs text-slate-500 mb-4">Promedio ponderado según los pesos técnicos de tu Casa de la Calidad.</p>
+          <div class="h-64"><canvas id="chart-ranking"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Perfil Radar de los 10 Criterios QFD (C1–C10)</h3>
+          <p class="text-xs text-slate-500 mb-4">Visualiza en qué criterios sobresale cada alternativa frente a las demás.</p>
+          <div class="h-64"><canvas id="chart-radar"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Motor de Análisis e Hibridación -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 class="text-base font-extrabold text-slate-900">Motor de Análisis: Idea Ganadora + Fusión de Aspectos para el Boceto Final</h3>
+          <p class="text-xs text-slate-500">Cruza automáticamente las brechas cuantitativas del QFD con los atributos cualitativos destacados por los evaluadores en las ideas no ganadoras.</p>
+        </div>
+        <div id="hybridization-report-box"></div>
+      </div>
+
+      <!-- Matriz Comparativa Criterio x Diseño -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900">Matriz Comparativa Promedio por Criterio (★ = Líder del criterio)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase">
+              <tr>
+                <th class="px-3 py-2.5">Criterio QFD</th>
+                <th class="px-3 py-2.5 text-center">Peso</th>
+                <th class="px-3 py-2.5 text-center">Concepto 1</th>
+                <th class="px-3 py-2.5 text-center">Concepto 2</th>
+                <th class="px-3 py-2.5 text-center">Concepto 3</th>
+                <th class="px-3 py-2.5 text-center">Concepto 4</th>
+              </tr>
+            </thead>
+            <tbody id="admin-matrix-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Evaluadores Registrados -->
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Registro Histórico de Evaluadores (Inmutable para encuestados)</h3>
+          <p class="text-xs text-slate-500">Cada persona queda guardada independientemente con fecha, rol y puntajes por concepto.</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase">
+            <tr>
+              <th class="px-3 py-2.5">Evaluador</th>
+              <th class="px-3 py-2.5">Rol</th>
+              <th class="px-3 py-2.5">Fecha</th>
+              <th class="px-3 py-2.5 text-center">C1</th>
+              <th class="px-3 py-2.5 text-center">C2</th>
+              <th class="px-3 py-2.5 text-center">C3</th>
+              <th class="px-3 py-2.5 text-center">C4</th>
+              <th class="px-3 py-2.5 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="admin-records-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sincronización Opcional con Google Sheets -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">☁️ Sincronización Opcional a Google Sheets (Para encuestas desde celulares)</h3>
+          <p class="text-xs text-slate-500">Si publicas esta app (ej. en GitHub Pages) y quieres recibir respuestas remotas en tu Google Sheet, pega aquí la URL de tu Web App de Apps Script (incluido en <code>google_apps_script.gs</code>).</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input type="url" id="admin-webhook-input" placeholder="https://script.google.com/macros/s/....../exec"
+          class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+        <button type="button" onclick="saveWebhookFromAdmin()"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition">Guardar URL</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- MODALES (CONFIRMACIÓN + DETALLE EVALUADOR + LIGHTBOX ZOOM)                -->
+  <!-- ========================================================================= -->
+  <!-- Modal Confirmación de Envío -->
+  <div id="modal-thanks" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
+      <div class="mx-auto h-14 w-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">✓</div>
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900">¡Evaluación Guardada con Éxito!</h3>
+        <p class="text-xs text-slate-600 mt-1">Muchas gracias, <b id="thanks-user-name"></b>. Tu calificación quedó registrada de forma independiente y protegida.</p>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Tu concepto mejor calificado:</div>
+        <div id="thanks-top-choice" class="text-sm font-extrabold text-emerald-700"></div>
+        <div id="thanks-scores-list" class="space-y-1 pt-1"></div>
+      </div>
+      <button type="button" onclick="closeThanksAndReset()"
+        class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm cursor-pointer transition">
+        Finalizar y Reiniciar para Siguiente Evaluador (0)
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Individual (Admin) -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modal-detail-title" class="text-sm font-bold">Detalle de Evaluación</h3>
+        <button type="button" onclick="document.getElementById('modal-detail').classList.add('hidden')"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">✕ Cerrar</button>
+      </div>
+      <div id="modal-detail-body" class="p-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox Zoom de Imágenes -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-6xl flex items-center justify-between text-white mb-2">
+      <span id="lightbox-title" class="text-xs sm:text-sm font-bold"></span>
+      <button type="button" onclick="closeLightbox()"
+        class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer transition">✕ Cerrar (ESC)</button>
+    </div>
+    <img id="lightbox-img" src="" alt="Vista ampliada" class="max-h-[84vh] max-w-full object-contain rounded-xl bg-white p-2 shadow-2xl" />
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Scripts de la Aplicación -->
+  <script src="data.js?v=20261217d"></script>
+  <script src="simulator.js?v=20261217d"></script>
+  <script src="app.js?v=20261217d"></script>
+</body>
+</html>
