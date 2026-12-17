@@ -517,39 +517,19 @@ function renderActiveConceptPanel() {
         </div>
       </div>
 
-      <!-- Bloque de Aspectos Destacados para Hibridación -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+      <!-- Bloque de Comentarios y Retroalimentación -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wide">Aporte al Boceto Final (Hibridación)</span>
-          <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1">¿Qué aspectos importantes del ${c.shortName} te gustaría conservar en el equipo final?</h3>
-          <p class="text-xs text-slate-500">Aunque este concepto no sea tu ganador general, marca los elementos valiosos que convendría integrar al concepto final.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          ${c.rescuableAttributes.map(attr => {
-            const checked = AppState.draft.attributes[c.id].includes(attr.id);
-            return `
-              <button type="button" onclick="toggleAttribute('${c.id}', '${attr.id}')"
-                id="attr-btn-${attr.id}"
-                class="text-left p-3 rounded-xl border text-xs font-medium transition flex items-start gap-2.5 cursor-pointer ${
-                  checked
-                    ? 'bg-indigo-50 border-indigo-400 text-indigo-900 ring-1 ring-indigo-300 shadow-xs'
-                    : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300'
-                }">
-                <span class="mt-0.5 h-4 w-4 shrink-0 rounded flex items-center justify-center border text-[10px] font-bold ${
-                  checked ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent'
-                }">✓</span>
-                <span>${attr.label}</span>
-              </button>
-            `;
-          }).join('')}
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wide">Retroalimentación y Aporte al Concepto Final</span>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1">Comentarios y sugerencias para el ${c.shortName}</h3>
+          <p class="text-xs text-slate-500">Cuéntanos qué aspectos te gustaron, qué mejorarías o qué elementos de este concepto te gustaría conservar en el equipo final.</p>
         </div>
 
         <div>
-          <label for="comment-${c.id}" class="block text-xs font-semibold text-slate-700 mb-1">Observación o sugerencia de mejora para el ${c.shortName} (opcional):</label>
-          <textarea id="comment-${c.id}" rows="2" oninput="updateComment('${c.id}', this.value)"
-            placeholder="Ej: Me gustó el panel sinóptico LED para clase, pero preferiría bornes banana en lugar de cables jumper..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50/50">${escapeHtml(AppState.draft.comments[c.id] || '')}</textarea>
+          <label for="comment-${c.id}" class="block text-xs font-semibold text-slate-700 mb-1.5">Tu comentario sobre el ${c.shortName} (opcional):</label>
+          <textarea id="comment-${c.id}" rows="3" oninput="updateComment('${c.id}', this.value)"
+            placeholder="Ej: Me gustó la claridad de la pantalla y la distribución de controles, pero mejoraría la ubicación de la toma o los bornes..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50/50">${escapeHtml(AppState.draft.comments[c.id] || '')}</textarea>
         </div>
       </div>
 
