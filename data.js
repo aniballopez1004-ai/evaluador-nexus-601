@@ -421,6 +421,7 @@ const CONCEPTS = [
     ],
     usoImg: { src: 'assets/uso_diseno4.png?v=qfd2', label: 'Lámina de Uso, Interacción y Criterios QFD — Concepto 4' },
     videoMp4: 'assets/video_diseno4.mp4',
+    hasRealVideo: true,
     semanticCriteria: {
       c1: 'Carcasa cúbica completamente cerrada en polímero resistente que protege toda la electrónica; ubica la toma AC del DUT en la cara trasera (lejos de las manos del estudiante al operar el frente) y cuenta con interruptor I/O lateral y disyuntor térmico.',
       c2: 'Interfaz sumamente limpia y ágil: una pantalla LCD ampliada combinada con una única perilla rotativa (girar para navegar, presionar para confirmar SEL/PUSH) elimina el desorden visual y reduce errores de operación.',
